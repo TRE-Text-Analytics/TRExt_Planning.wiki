@@ -78,14 +78,14 @@ I wrote a script to put that in a WhiteRabbit-compatible format.
 
 1. Read in the tables
 2. Make demographics
-  i. Collect unique annotations.patient_id
-  ii. Generate random genders for each
-  iii. Generate random DOB for each
-  iv. Save demographics to a csv
+    - Collect unique annotations.patient_id
+    - Generate random genders for each
+    - Generate random DOB for each
+    - Save demographics to a csv
 3. Add dates to the annotations
-  i. join annotations with docs on document_id == row_id.1
-  ii. Select patient_id, document_id, cui, source_value, chartdate
-  iii. save to a csv
+    - join annotations with docs on document_id == row_id.1
+    - Select patient_id, document_id, cui, source_value, chartdate
+    - save to a csv
 
 This meant we had two tables:
 **demographics**
