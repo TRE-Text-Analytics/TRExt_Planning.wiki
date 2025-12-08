@@ -1,4 +1,4 @@
-WhiteRabbit takes some tables in a defined format and outputs a "Scan report".
+[WhiteRabbit](https://ohdsi.github.io/WhiteRabbit/WhiteRabbit.html) takes some tables in a defined format and outputs a "Scan report".
 The scan report is metadata; it describes the possible values of fields in the original tables.
 
 ## Output (scan report)
@@ -27,15 +27,65 @@ Required columns:
 WhiteRabbit can use files or a database connection.
 The datasets it reads from can be large, and require storage in a database, but the scan report that gets pulled out can be much smaller, as it only records the numbers of people with some attribute.
 
-- **CSV files**
+- **Files**
+  - CSV
+  - SAS files
 - **Databases**
-  - *PostgreSQL*
   - *Trino*
+  - MySQL
+  - SQL Server
+  - Oracle
+  - PostgreSQL
+  - Microsoft Access
+  - Amazon RedShift
+  - PDW
+  - Teradata
+  - Google BigQuery
+  - Azure
+  - Snowflake
+  - Databricks
 
 
 ## Requirements for TRExt
 As far as I know, CogStack defaults to having the annotations saved in an OpenSearch database.
-WhiteRabbit doesn't support OpenSearch directly.
+WhiteRabbit doesn't support OpenSearch directly, so we need to do something else.
+
+### Possibilities
+#### Query the OpenSearch index to get the right data out
+
+This feels the simplest to me, but I think it might have problems.
+This would write big CSVs for the annotations.
+These might be massive when we have many annotations x many patients.
+
+#### Connect OpenSearch to WhiteRabbit
+
+So I don't know how to do this, but WhiteRabbit uses the Java Database Connectivity (JDBC) driver to connect, and there's a JDBC driver for OpenSearch, so maybe they can be plugged into one another.
+I don't know Java, though, and we don't want to build something we don't have to.
+
+#### Mimic WhiteRabbit output
+
+The ScanReport format is just an .xlsx spreadsheet.
+It has a Field Overview sheet with the tables and fields in those tables described, then a sheet for each table.
+The table sheets have pairs of columns for each field and a frequency value for that field.
+
+That's all Carrot-mapper needs to make mappings.
+I thought it would be a nice idea to have the OpenSearch integration just generate a scan report, which would probably be just as easy as getting it to make the tables we want.
+Then I remembered that we also want to actually use the mappings in carrot-transform, which supports CSVs and SQLAlchemy tables, so we will need to get the tables anyway.
+
+### Solution
+As both WhiteRabbit and carrot-transform need the tables, we need to either:
+
+- Emit CSVs
+- Load the annotations into a database
+  - carrot-transform's database integration is experimental
+
+With either option, we need to choose when to do it
+
+- Run normal CogStack pipeline, then get the data out
+- Use the NiFi data flow to put the data into tables instead
+
+The first option is probably easier to do once, but the second will be best in the long run.
+
 
 ### Example [WIP]
 For the hackathon, Yamiko provided two csvs of output from CogStack tools:
